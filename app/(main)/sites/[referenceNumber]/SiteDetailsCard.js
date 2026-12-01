@@ -8,7 +8,7 @@ import { formatNumber, slugify, normalizeBodyName } from '@/lib/format';
 import { InfoModal } from '@/components/ui/InfoModal';
 import Modal from '@/components/ui/Modal';
 import { PrimaryCard } from '@/components/styles/PrimaryCard';
-import { Box, Text, VStack, Stack, Checkbox, Flex, HStack } from '@chakra-ui/react';
+import { Alert, Box, Text, VStack, Stack, Checkbox, Flex, HStack } from '@chakra-ui/react';
 import InfoButton from '@/components/styles/InfoButton'
 import Tooltip from '@/components/ui/Tooltip';
 import GlossaryTooltip from '@/components/ui/GlossaryTooltip';
@@ -32,8 +32,19 @@ export const SiteDetailsCard = ({ site, bodyLayerStates }) => {
     setModalState({ show: true, type, name: slugify(normalizeBodyName(name)), title, data, size: size });
   };
 
+  const removalDate = site.removalDate ? new Date(site.removalDate) : null;
+
   return (
     <VStack>
+      {removalDate && (
+        <Alert.Root status="warning" width="100%">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>This site was removed from the Biodiversity Gain Sites Register on {removalDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.</Alert.Title>
+            <Alert.Description>The register no longer publishes its location, responsible body, habitats or allocations, so the details below are empty.</Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
+      )}
       <Stack direction={['column', 'row']} width='100%'>
         <PrimaryCard>
           <Box>
@@ -65,13 +76,14 @@ export const SiteDetailsCard = ({ site, bodyLayerStates }) => {
                 ) : 'N/A'
               }
             />
-            <DetailRow label="Published to BGS Register" tooltipText="This is the date we first recorded the publication of the site on the NE Biodiversity Gain Sites Register. We do not hold this information for BGS sites published before 25/02/2025." value={
+            <DetailRow label="Published to BGS Register" tooltipText="This is the date Natural England accepted the site onto the Biodiversity Gain Sites Register, where known. For more recent sites it is the date we first recorded the site on the register." value={
               site.publishedDate
                 ? (site.publishedDatePreTracking
                   ? `Predates ${new Date(site.publishedDate).toLocaleDateString('en-GB')}`
                   : new Date(site.publishedDate).toLocaleDateString('en-GB'))
                 : 'N/A'
             } />
+            {removalDate && <DetailRow label="Removed from BGS Register" value={removalDate.toLocaleDateString('en-GB')} />}
             <DetailRow label="Start date of enhancement works" value={site.startDate ? new Date(site.startDate).toLocaleDateString('en-GB') : 'N/A'} />
             {site.latitude && site.longitude && <DetailRow label="Location & Maps" value={<><ExternalLink href={`https://www.google.com/maps/search/?api=1&query=${site.latitude},${site.longitude}`}>Google Maps</ExternalLink> {site.landBoundary && <ExternalLink href={site.landBoundary}>Boundary Map</ExternalLink>}{` (Lat/Long: ${site.latitude.toFixed(5)}, ${site.longitude.toFixed(5)})`}</>} />}
             <Tooltip text="Please email us at BGS_Suggestions@bristoltreeforum.org to suggest Links or a Name for this site."><DetailRow label="External Links" value={<>
