@@ -35,7 +35,6 @@ export const HabitatRow = ({ habitat, isImprovement, units, onHabitatToggle, isH
       <DataTable.NumericCell>{habitat.HUs && habitat.HUs > 0 ? formatNumber(habitat.HUs) : ''}</DataTable.NumericCell>
       {isImprovement && <DataTable.NumericCell>{habitat.HUGain && habitat.HUGain > 0 ? formatNumber(habitat.HUGain) : ''}</DataTable.NumericCell>}
       {isImprovement && <DataTable.NumericCell>{habitat.allocatedHUs && habitat.allocatedHUs > 0 ? formatNumber(habitat.allocatedHUs) : ''}</DataTable.NumericCell>}
-      {isImprovement && <DataTable.NumericCell>{habitat.allocatedHUs && habitat.allocatedHUs > 0 && habitat.HUs > 0 ? formatNumber((habitat.allocatedHUs / habitat.HUs) * 100) + '%' : ''}</DataTable.NumericCell>}
     </>
   );
 
@@ -155,7 +154,7 @@ export const HabitatTable = ({ habitats, requestSort, sortConfig, isImprovement,
               </DataTable.ColumnHeader>
               {isImprovement && (
                 <DataTable.ColumnHeader onClick={() => requestSort('allocated')}>
-                  <Tooltip text="The percentage of the Improved habitat allocated.">% Allocated</Tooltip>{getSortIndicator('allocated')}
+                  <Tooltip text="The percentage of the improved habitat's area that has been allocated to developments. Only the HU gain can be allocated, so this is also the percentage of the habitat's HU gain that has been allocated (shown in units in the Alloc. HU gain column).">% Allocated</Tooltip>{getSortIndicator('allocated')}
                 </DataTable.ColumnHeader>
               )}
               <DataTable.ColumnHeader onClick={() => requestSort('HUs')}>
@@ -168,12 +167,7 @@ export const HabitatTable = ({ habitats, requestSort, sortConfig, isImprovement,
               )}
               {isImprovement && (
                 <DataTable.ColumnHeader onClick={() => requestSort('allocatedHUs')}>
-                  <GlossaryTooltip term='Allocation'>Alloc.</GlossaryTooltip> <GlossaryTooltip term='Habitat Unit (HU)'>HUs</GlossaryTooltip>{getSortIndicator('allocatedHUs')}
-                </DataTable.ColumnHeader>
-              )}
-              {isImprovement && (
-                <DataTable.ColumnHeader onClick={() => requestSort('allocatedHUs')}>
-                  % <GlossaryTooltip term='Allocation'>Alloc.</GlossaryTooltip> <GlossaryTooltip term='Habitat Unit (HU)'>HUs</GlossaryTooltip>
+                  <Tooltip text="Allocated HU gain: the number of Habitat Units of gain from this improved habitat that have been allocated to developments. Only the gain (the improved habitat's HUs minus the HUs of the baseline habitat it replaced) can be allocated, so this is the HU gain multiplied by the % Allocated.">Alloc. HU gain</Tooltip>{getSortIndicator('allocatedHUs')}
                 </DataTable.ColumnHeader>
               )}
             </DataTable.Row>
