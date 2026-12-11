@@ -81,7 +81,9 @@ export const HabitatRow = ({ habitat, isImprovement, units, onHabitatToggle, isH
         </DataTable.Body>
       </DataTable.Root>}
       {hasSites &&
-        <SiteList sites={sites} minimalHeight={true} columns={['referenceNumber', 'responsibleBodies', 'siteSize', 'allocationsCount', 'allocatedHabitatArea', 'lpaName', 'ncaName']} />
+        <SiteList sites={sites} minimalHeight={true} columns={isImprovement
+          ? ['referenceNumber', 'responsibleBodies', 'siteSize', 'createdHabitatSize', 'enhancedHabitatSize', 'allocationsCount', 'allocatedHabitatArea', 'lpaName', 'ncaName']
+          : ['referenceNumber', 'responsibleBodies', 'siteSize', 'allocationsCount', 'allocatedHabitatArea', 'lpaName', 'ncaName']} />
       }
     </Box>
   );
@@ -186,6 +188,8 @@ export const HabitatTable = ({ habitats, requestSort, sortConfig, isImprovement,
                   return {
                     ...sites[s.r],
                     siteSize: s.ta,
+                    createdHabitatSize: s.c || 0,
+                    enhancedHabitatSize: s.e || 0,
                     allocatedHabitatArea: s.aa || 0
                   }
                 }) ?? null}

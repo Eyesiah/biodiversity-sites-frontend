@@ -28,6 +28,9 @@ const calculateTotals = (data, module) => {
   let totalImprovementParcels = 0;
   let totalAllocationParcels = 0;
   let totalImprovementSites = 0;
+  let totalCreated = 0;
+  let totalEnhanced = 0;
+  let totalCreatedSites = 0;
 
   const moduleData = module != null ? data.filter(h => h.module == module) : data;
 
@@ -39,6 +42,9 @@ const calculateTotals = (data, module) => {
     totalImprovementParcels += h.improvementParcels;
     totalAllocationParcels += h.allocationParcels;
     totalImprovementSites += h.improvementSites;
+    totalCreated += h.created || 0;
+    totalEnhanced += h.enhanced || 0;
+    totalCreatedSites += h.createdSites || 0;
   });
 
   const totalImprovementAllocation = totalImprovement > 0 ? (totalAllocation / totalImprovement) * 100 : 0;
@@ -52,6 +58,9 @@ const calculateTotals = (data, module) => {
       totalImprovementParcels,
       totalAllocationParcels,
       totalImprovementSites,
+      totalCreated,
+      totalEnhanced,
+      totalCreatedSites,
       totalImprovementAllocation
     }
   };
@@ -76,7 +85,7 @@ const AnalysisTable = ({ data, module, requestSort, sortConfig }) => {
           <DataTable.Row>
             <DataTable.ColumnHeader colSpan="3" color="black" backgroundColor='bg' borderRight="4px solid #666">Intervention Groups</DataTable.ColumnHeader>
             <DataTable.ColumnHeader colSpan="3" color="black" backgroundColor='tableSection.baselineBg' borderRight="4px solid #666">Baseline</DataTable.ColumnHeader>
-            <DataTable.ColumnHeader colSpan="4" color="black" backgroundColor='tableSection.improvementsBg' borderRight="4px solid #666">Improvements</DataTable.ColumnHeader>
+            <DataTable.ColumnHeader colSpan="7" color="black" backgroundColor='tableSection.improvementsBg' borderRight="4px solid #666">Improvements</DataTable.ColumnHeader>
             <DataTable.ColumnHeader colSpan="4" color="black" backgroundColor='tableSection.allocationsBg'>Allocations</DataTable.ColumnHeader>
           </DataTable.Row>
           <DataTable.Row>
@@ -89,6 +98,9 @@ const AnalysisTable = ({ data, module, requestSort, sortConfig }) => {
             <DataTable.ColumnHeader onClick={() => requestSort('improvementSites')} {...getSortProps('improvementSites', sortConfig)} textAlign="center" width="4rem"><GlossaryTooltip term='Improvement Sites'># Improvement sites</GlossaryTooltip></DataTable.ColumnHeader>
             <DataTable.ColumnHeader onClick={() => requestSort('improvementParcels')} {...getSortProps('improvementParcels', sortConfig)} textAlign="center" width="4.5rem"><GlossaryTooltip term='Parcel'># Parcels</GlossaryTooltip></DataTable.ColumnHeader>
             <DataTable.ColumnHeader onClick={() => requestSort('improvement')} {...getSortProps('improvement', sortConfig)} width="6.5rem"><GlossaryTooltip term='Improvement size'>Improvement size{unit && ` (${unit})`}</GlossaryTooltip></DataTable.ColumnHeader>
+            <DataTable.ColumnHeader onClick={() => requestSort('createdSites')} {...getSortProps('createdSites', sortConfig)} textAlign="center" width="4rem"><Tooltip text="The number of sites creating this habitat from scratch (as opposed to enhancing existing habitat).">#&nbsp;Creation sites</Tooltip></DataTable.ColumnHeader>
+            <DataTable.ColumnHeader onClick={() => requestSort('created')} {...getSortProps('created', sortConfig)} width="6rem"><Tooltip text="The part of the improvement size that is being newly created, where this habitat did not exist before.">Created{unit && ` (${unit})`}</Tooltip></DataTable.ColumnHeader>
+            <DataTable.ColumnHeader onClick={() => requestSort('enhanced')} {...getSortProps('enhanced', sortConfig)} width="6rem"><Tooltip text="The part of the improvement size that is being enhanced from existing baseline habitat. This includes habitat enhanced from a different, related habitat type (for example, other broadleaved woodland enhanced to Lowland mixed deciduous woodland), so it can exceed this habitat's baseline size.">Enhanced{unit && ` (${unit})`}</Tooltip></DataTable.ColumnHeader>
             <DataTable.ColumnHeader onClick={() => requestSort('improvementShare')} {...getSortProps('improvementShare', sortConfig)} width="5rem" borderRight="4px solid #666"><Tooltip text="The percentage share of the total improved habitats.">% Improved</Tooltip></DataTable.ColumnHeader>
             <DataTable.ColumnHeader onClick={() => requestSort('allocationParcels')} {...getSortProps('allocationParcels', sortConfig)} textAlign="center" width="4.5rem"><GlossaryTooltip term='Parcel'># Parcels</GlossaryTooltip></DataTable.ColumnHeader>
             <DataTable.ColumnHeader onClick={() => requestSort('allocation')} {...getSortProps('allocation', sortConfig)} width="6.5rem"><GlossaryTooltip term='Allocations'>Allocations{unit && ` (${unit})`}</GlossaryTooltip></DataTable.ColumnHeader>
@@ -108,6 +120,13 @@ const AnalysisTable = ({ data, module, requestSort, sortConfig }) => {
             <DataTable.CenteredNumericCell>{formatNumber(totals.totalImprovementParcels, 0)}</DataTable.CenteredNumericCell>
             <DataTable.NumericCell>
               {module === 'trees' ? formatTreeCountWithTooltip(totals.totalImprovement) : formatAreaWithTreeCount(totals.totalImprovement, module)}
+            </DataTable.NumericCell>
+            <DataTable.CenteredNumericCell>{formatNumber(totals.totalCreatedSites, 0)}</DataTable.CenteredNumericCell>
+            <DataTable.NumericCell>
+              {module === 'trees' ? formatTreeCountWithTooltip(totals.totalCreated) : formatAreaWithTreeCount(totals.totalCreated, module)}
+            </DataTable.NumericCell>
+            <DataTable.NumericCell>
+              {module === 'trees' ? formatTreeCountWithTooltip(totals.totalEnhanced) : formatAreaWithTreeCount(totals.totalEnhanced, module)}
             </DataTable.NumericCell>
             <DataTable.Cell borderRight="4px solid #666"></DataTable.Cell>
             <DataTable.CenteredNumericCell>{formatNumber(totals.totalAllocationParcels, 0)}</DataTable.CenteredNumericCell>
@@ -131,6 +150,13 @@ const AnalysisTable = ({ data, module, requestSort, sortConfig }) => {
               <DataTable.CenteredNumericCell>{formatNumber(row.improvementParcels, 0)}</DataTable.CenteredNumericCell>
               <DataTable.NumericCell>
                 {module === 'trees' ? formatTreeCountWithTooltip(row.improvement) : formatAreaWithTreeCount(row.improvement, module)}
+              </DataTable.NumericCell>
+              <DataTable.CenteredNumericCell>{formatNumber(row.createdSites || 0, 0)}</DataTable.CenteredNumericCell>
+              <DataTable.NumericCell>
+                {module === 'trees' ? formatTreeCountWithTooltip(row.created) : formatAreaWithTreeCount(row.created, module)}
+              </DataTable.NumericCell>
+              <DataTable.NumericCell>
+                {module === 'trees' ? formatTreeCountWithTooltip(row.enhanced) : formatAreaWithTreeCount(row.enhanced, module)}
               </DataTable.NumericCell>
               <DataTable.NumericCell borderRight="4px solid #666">{formatNumber(row.improvementShare, 2)}%</DataTable.NumericCell>
               <DataTable.CenteredNumericCell>{formatNumber(row.allocationParcels, 0)}</DataTable.CenteredNumericCell>
@@ -163,6 +189,9 @@ export default function HabitatAnalysisContent({ habitats }) {
       'Improvement Sites': row.improvementSites,
       'Improvement Parcels': row.improvementParcels,
       'Improvement Size': row.improvement,
+      'Creation Sites': row.createdSites,
+      'Created Size': row.created,
+      'Enhanced Size': row.enhanced,
       'Improvement % Share': row.improvementShare,
       'Allocation Parcels': row.allocationParcels,
       'Allocation Size': row.allocation,

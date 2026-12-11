@@ -104,7 +104,12 @@ const handleExportCSV = (site) => {
             row['Temporal Risk'] = sub.temporalRisk != null ? formatNumber(sub.temporalRisk, 4) : '';
             row['Difficulty Factor'] = sub.difficultyFactor != null ? formatNumber(sub.difficultyFactor, 4) : '';
             row['Spatial Risk'] = sub.spatialRisk != null ? formatNumber(sub.spatialRisk, 4) : '';
-            row['HU Gain'] = sub.HUs != null ? formatNumber((sub.HUs ?? 0) - (sub.baselineHUs ?? 0), 4) : '';
+            const subGain = (sub.HUs ?? 0) - (sub.baselineHUs ?? 0);
+            row['HU Gain'] = sub.HUs != null ? formatNumber(subGain, 4) : '';
+            // Allocations are recorded per habitat type, not per condition row, so each row
+            // shows its habitat's % Allocated and its share of the allocated HU gain.
+            row['% Allocated'] = habitat.allocated > 0 ? formatNumber(100 * habitat.allocated, 2) : '';
+            row['Alloc. HU gain'] = habitat.allocated > 0 ? formatNumber(Math.max(0, subGain) * habitat.allocated, 4) : '';
           }
           rows.push(row);
         });
@@ -127,6 +132,8 @@ const handleExportCSV = (site) => {
           row['Difficulty Factor'] = '';
           row['Spatial Risk'] = '';
           row['HU Gain'] = huGain != null ? formatNumber(huGain, 4) : '';
+          row['% Allocated'] = habitat.allocated > 0 ? formatNumber(100 * habitat.allocated, 2) : '';
+          row['Alloc. HU gain'] = habitat.allocatedHUs > 0 ? formatNumber(habitat.allocatedHUs, 4) : '';
         }
         rows.push(row);
       }
@@ -140,7 +147,7 @@ const handleExportCSV = (site) => {
 
   // Section 3: Improvement habitats
   const improvementRows = MODULES.flatMap(m => flattenHabitats(site.improvements[m.key], m, true));
-  const improvementCsv = improvementRows.length > 0 ? Papa.unparse(improvementRows) : 'Module,Broad Habitat,Habitat,Distinctiveness,Condition,# Parcels,Size,HUs,Intervention,Time to Target (years),Temporal Risk,Difficulty Factor,Spatial Risk,HU Gain\n(none)';
+  const improvementCsv = improvementRows.length > 0 ? Papa.unparse(improvementRows) : 'Module,Broad Habitat,Habitat,Distinctiveness,Condition,# Parcels,Size,HUs,Intervention,Time to Target (years),Temporal Risk,Difficulty Factor,Spatial Risk,HU Gain,% Allocated,Alloc. HU gain\n(none)';
 
   // Section 4: Allocations
   const allocationRows = (site.allocations || []).map(alloc => ({

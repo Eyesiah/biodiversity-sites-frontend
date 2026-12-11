@@ -32,6 +32,9 @@ export default async function HabitatAnalysis() {
     improvementSites: new Set(),
     improvement: 0,
     improvementParcels: 0,
+    created: 0,
+    enhanced: 0,
+    createdSites: new Set(),
     allocation: 0,
     allocationParcels: 0,
     module: module
@@ -49,7 +52,7 @@ export default async function HabitatAnalysis() {
             analysis[habitatKey] = initHabitat(h.type, module);
           }
           analysis[habitatKey].baseline += h.size;
-          analysis[habitatKey].baselineParcels += 1;
+          analysis[habitatKey].baselineParcels += h.parcels || 1;
         });
       }
 
@@ -61,8 +64,13 @@ export default async function HabitatAnalysis() {
             analysis[habitatKey] = initHabitat(h.type, module);
           }
           analysis[habitatKey].improvement += h.size;
-          analysis[habitatKey].improvementParcels += 1;
+          analysis[habitatKey].improvementParcels += h.parcels || 1;
           analysis[habitatKey].improvementSites.add(site.referenceNumber);
+          analysis[habitatKey].created += h.createdSize || 0;
+          analysis[habitatKey].enhanced += h.enhancedSize || 0;
+          if (h.createdSize > 0) {
+            analysis[habitatKey].createdSites.add(site.referenceNumber);
+          }
         });
       }
 
@@ -143,6 +151,7 @@ export default async function HabitatAnalysis() {
     return {
       ...h,
       improvementSites: h.improvementSites.size,
+      createdSites: h.createdSites.size,
       baselineShare: totals.totalBaseline > 0 ? (h.baseline / totals.totalBaseline) * 100 : 0,
       improvementShare: totals.totalImprovement > 0 ? (h.improvement / totals.totalImprovement) * 100 : 0,
       allocationShare: totals.totalAllocation > 0 ? (h.allocation / totals.totalAllocation) * 100 : 0,
