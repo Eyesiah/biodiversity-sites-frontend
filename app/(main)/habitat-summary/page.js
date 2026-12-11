@@ -35,7 +35,9 @@ export default async function HabitatSummaryPage() {
         h.site = {
           r: site.referenceNumber,
           ta: h.size,
-          aa: h.allocatedSize
+          aa: h.allocatedSize,
+          c: h.createdSize || 0,
+          e: h.enhancedSize || 0
         }
       } else {
         h.site = {
