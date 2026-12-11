@@ -87,6 +87,8 @@ export async function GET(_, { params }) {
       'improvement-hedgerow-HU': formatNumber(improvementHedgerowHU, 4),
       'improvement-watercourse-HU': formatNumber(improvementWatercourseHU, 4),
       'improvement-area-ha': formatNumber((s.improvements?.areas?.reduce((acc, hab) => acc + hab.size, 0) || 0) + (s.improvements?.trees?.reduce((acc, hab) => acc + hab.size, 0) || 0), 4),
+      'created-area-ha': formatNumber((s.improvements?.areas?.reduce((acc, hab) => acc + (hab.createdSize || 0), 0) || 0) + (s.improvements?.trees?.reduce((acc, hab) => acc + (hab.createdSize || 0), 0) || 0), 4),
+      'enhanced-area-ha': formatNumber((s.improvements?.areas?.reduce((acc, hab) => acc + (hab.enhancedSize || 0), 0) || 0) + (s.improvements?.trees?.reduce((acc, hab) => acc + (hab.enhancedSize || 0), 0) || 0), 4),
       'improvement-hedgerow-km': formatNumber(s.improvements?.hedgerows?.reduce((acc, hab) => acc + hab.size, 0) || 0, 4),
       'improvement-watercourse-km': formatNumber(s.improvements?.watercourses?.reduce((acc, hab) => acc + hab.size, 0) || 0, 4),
       'area-HU-gain': formatNumber(huGainArea, 4),
