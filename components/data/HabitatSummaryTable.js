@@ -5,6 +5,25 @@ import { Box } from '@chakra-ui/react';
 import GlossaryTooltip from '../ui/GlossaryTooltip';
 import Tooltip from '../ui/Tooltip';
 import { useIsMobile } from '@/lib/hooks';
+import { FiAlertTriangle } from 'react-icons/fi';
+
+const OVER_ALLOCATED_TOOLTIP = "The register records more allocated units than our estimate of this habitat's HU gain. Our estimate is calculated from the register's habitat types, conditions and sizes using standard metric values. The developer's metric may have used settings the register doesn't record, such as habitat created or enhanced in advance, which shortens the time to target and increases the gain.";
+
+// HU % Allocated: allocated HUs (register units on site pages) ÷ our estimated HU gain.
+// Values above 100% are shown as-is but flagged, since they mean the register's units exceed our estimate.
+const renderHUAllocatedPct = (allocated, gain) => {
+  if (!(gain > 0)) return 'N/A';
+  const pct = (allocated / gain) * 100;
+  const text = formatNumber(pct, 2) + '%';
+  if (pct <= 100.005) return text;
+  return (
+    <Tooltip text={OVER_ALLOCATED_TOOLTIP}>
+      <Box as="span" display="inline-flex" alignItems="center" gap="0.25rem" color="orange.600">
+        <FiAlertTriangle aria-label="Exceeds estimated HU gain" />{text}
+      </Box>
+    </Tooltip>
+  );
+};
 
 // Helper function to format tree count with tooltip
 const formatTreeCountWithTooltip = (area) => {
@@ -230,7 +249,7 @@ export const HabitatSummaryTable = ({ site, showSites = false }) => {
             <DataTable.NumericCell>{formatNumber(enhancedAreaHUs, 2)}</DataTable.NumericCell>
             <DataTable.NumericCell>{formatNumber(improvementAreaHUGain, 2)}</DataTable.NumericCell>
             {hasAllocHUs && <DataTable.NumericCell>{formatNumber(allocationAreaHUs)}</DataTable.NumericCell>}
-            {hasAllocHUs && <DataTable.NumericCell>{improvementAreaHUGain > 0 ? formatNumber((allocationAreaHUs / improvementAreaHUGain) * 100, 2) + '%' : 'N/A'}</DataTable.NumericCell>}
+            {hasAllocHUs && <DataTable.NumericCell>{renderHUAllocatedPct(allocationAreaHUs, improvementAreaHUGain)}</DataTable.NumericCell>}
           </DataTable.Row>}
           {hasIndividualTrees && <DataTable.Row>
             <DataTable.Cell position="sticky" left="0" bg="tableBg">Individual trees</DataTable.Cell>
@@ -260,7 +279,7 @@ export const HabitatSummaryTable = ({ site, showSites = false }) => {
             <DataTable.NumericCell>{formatNumber(enhancedTreesHUs, 2)}</DataTable.NumericCell>
             <DataTable.NumericCell>{formatNumber(improvementTreesHUGain, 2)}</DataTable.NumericCell>
             {hasAllocHUs && <DataTable.NumericCell>{formatNumber(allocationTreesHUs)}</DataTable.NumericCell>}
-            {hasAllocHUs && <DataTable.NumericCell>{improvementTreesHUGain > 0 ? formatNumber((allocationTreesHUs / improvementTreesHUGain) * 100, 2) + '%' : 'N/A'}</DataTable.NumericCell>}
+            {hasAllocHUs && <DataTable.NumericCell>{renderHUAllocatedPct(allocationTreesHUs, improvementTreesHUGain)}</DataTable.NumericCell>}
           </DataTable.Row>}
           {hasHedgerow && <DataTable.Row>
             <DataTable.Cell position="sticky" left="0" bg="tableBg">Hedgerows</DataTable.Cell>
@@ -280,7 +299,7 @@ export const HabitatSummaryTable = ({ site, showSites = false }) => {
             <DataTable.NumericCell>{formatNumber(enhancedHedgerowHUs, 2)}</DataTable.NumericCell>
             <DataTable.NumericCell>{formatNumber(improvementHedgerowHUGain, 2)}</DataTable.NumericCell>
             {hasAllocHUs && <DataTable.NumericCell>{formatNumber(allocationHedgerowHUs)}</DataTable.NumericCell>}
-            {hasAllocHUs && <DataTable.NumericCell>{improvementHedgerowHUGain > 0 ? formatNumber((allocationHedgerowHUs / improvementHedgerowHUGain) * 100, 2) + '%' : 'N/A'}</DataTable.NumericCell>}
+            {hasAllocHUs && <DataTable.NumericCell>{renderHUAllocatedPct(allocationHedgerowHUs, improvementHedgerowHUGain)}</DataTable.NumericCell>}
           </DataTable.Row>}
           {hasWatercourse && <DataTable.Row>
             <DataTable.Cell position="sticky" left="0" bg="tableBg">Watercourses</DataTable.Cell>
@@ -300,7 +319,7 @@ export const HabitatSummaryTable = ({ site, showSites = false }) => {
             <DataTable.NumericCell>{formatNumber(enhancedWatercourseHUs, 2)}</DataTable.NumericCell>
             <DataTable.NumericCell>{formatNumber(improvementWatercourseHUGain, 2)}</DataTable.NumericCell>
             {hasAllocHUs && <DataTable.NumericCell>{formatNumber(allocationWatercourseHUs)}</DataTable.NumericCell>}
-            {hasAllocHUs && <DataTable.NumericCell>{improvementWatercourseHUGain > 0 ? formatNumber((allocationWatercourseHUs / improvementWatercourseHUGain) * 100, 2) + '%' : 'N/A'}</DataTable.NumericCell>}
+            {hasAllocHUs && <DataTable.NumericCell>{renderHUAllocatedPct(allocationWatercourseHUs, improvementWatercourseHUGain)}</DataTable.NumericCell>}
           </DataTable.Row>}
           <DataTable.Row fontWeight="bold" bg="tableTotalsBg" style={{ borderTop: "2px solid #878080" }}>
             <DataTable.Cell fontWeight="bold" position="sticky" left="0" bg="tableTotalsBg">Totals</DataTable.Cell>
@@ -320,7 +339,7 @@ export const HabitatSummaryTable = ({ site, showSites = false }) => {
             <DataTable.NumericCell fontWeight="bold">{formatNumber(totalEnhancedHUs, 2)}</DataTable.NumericCell>
             <DataTable.NumericCell fontWeight="bold">{formatNumber(totalHUGain, 2)}</DataTable.NumericCell>
             {hasAllocHUs && <DataTable.NumericCell fontWeight="bold">{formatNumber(totalAllocationHUs)}</DataTable.NumericCell>}
-            {hasAllocHUs && <DataTable.NumericCell fontWeight="bold">{totalHUGain > 0 ? formatNumber((totalAllocationHUs / totalHUGain) * 100, 2) + '%' : 'N/A'}</DataTable.NumericCell>}
+            {hasAllocHUs && <DataTable.NumericCell fontWeight="bold">{renderHUAllocatedPct(totalAllocationHUs, totalHUGain)}</DataTable.NumericCell>}
           </DataTable.Row>
         </DataTable.Body>
       </DataTable.Root>
