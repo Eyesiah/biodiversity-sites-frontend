@@ -103,7 +103,13 @@ function BodyMapLayer({ bodyType, bodyName, enabled, polygonCache, updatePolygon
           polygonCache.current.promises[fetchKey] = fetchPromise;
         }
         const data = await fetchPromise;
-        if (data && isMounted) {
+        // ArcGIS returns errors (e.g. 'Token Required') as a 200 JSON body; passing those to
+        // <GeoJSON> throws and crashes the page, so only accept a non-empty FeatureCollection.
+        const isValid = data?.type === 'FeatureCollection' && data.features?.length > 0;
+        if (!isValid) {
+          console.warn(`No ${bodyType} polygon data for '${bodyName}'`, data?.error ?? data);
+          if (isMounted) setGeoJson(null);
+        } else if (isMounted) {
           // Update cache using the provided function
           updatePolygonCache(bodyType, cacheKey, data);
           setGeoJson(data);

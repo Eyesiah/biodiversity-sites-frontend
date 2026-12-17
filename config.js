@@ -1,6 +1,6 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://environment.data.gov.uk/bng/api';
 
-export const ARCGIS_LSOA_URL = 'https://services1.arcgis.com/ESMARspQHYMw9BZ9/ArcGIS/rest/services/Lower_layer_Super_Output_Areas_December_2021_Boundaries_EW_BFC_V10/FeatureServer/0/query';
+export const ARCGIS_LSOA_URL = 'https://services1.arcgis.com/ESMARspQHYMw9BZ9/ArcGIS/rest/services/LSOA_2021_EW_BFE_V10_RUC/FeatureServer/3/query';
 export const ARCGIS_LSOA_NAME_FIELD = 'LSOA21NM'
 export const ARCGIS_LNRS_URL = 'https://services.arcgis.com/JJzESW51TqeY9uat/arcgis/rest/services/Local_Nature_Recovery_Strategy_Areas_England/FeatureServer/0/query';
 export const ARCGIS_NCA_URL = 'https://services.arcgis.com/JJzESW51TqeY9uat/arcgis/rest/services/National_Character_Areas_England/FeatureServer/0/query';
