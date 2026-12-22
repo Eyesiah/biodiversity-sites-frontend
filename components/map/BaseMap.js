@@ -44,6 +44,12 @@ export const createPinIcon = (color, { size = 25 } = {}) => {
 };
 
 export async function getPolys(geoJsonUrl, queryField, value) {
+  // The ArcGIS LPA boundary service stores "King's Lynn and West Norfolk" with the apostrophe
+  // replaced by a literal zero ("King0s"); we display the fixed name (see fixLpaApostrophe in
+  // lib/format.js), so reverse it when querying that service by name.
+  if (queryField === 'LPA23NM') {
+    value = value.replace(/King's/g, 'King0s');
+  }
   const encodedValue = encodeURIComponent(value.replace(/'/g, "''"));
   const url = `${geoJsonUrl}?where=${queryField}='${encodedValue}'&outFields=*&returnGeometry=true&f=geojson`;
   const res = await fetch(url, { next: { revalidate: 21600 } })
