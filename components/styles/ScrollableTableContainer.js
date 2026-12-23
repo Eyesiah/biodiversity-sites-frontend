@@ -19,13 +19,27 @@ export const ScrollableTableContainer = (props) => {
 
   useEffect(() => {
     const updateHeight = () => {
-      if (!ref.current) return;
-      const top = ref.current.getBoundingClientRect().top + window.scrollY;
-      setMaxHeight(`${Math.max(window.innerHeight - top - BOTTOM_GAP_PX, MIN_HEIGHT_PX)}px`);
+      const el = ref.current;
+      // Skip while hidden (e.g. mounted inside an inactive tab): a hidden element has no layout
+      // box, so its measured position is meaningless and would lock the table to the minimum height.
+      if (!el || el.getClientRects().length === 0) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const next = `${Math.max(window.innerHeight - top - BOTTOM_GAP_PX, MIN_HEIGHT_PX)}px`;
+      setMaxHeight(prev => (prev === next ? prev : next));
     };
     updateHeight();
     window.addEventListener('resize', updateHeight);
-    return () => window.removeEventListener('resize', updateHeight);
+    // Re-measure when the container becomes visible (tab switch) or the content above it changes
+    // height (search summary text, filters), neither of which fires a window resize.
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateHeight) : null;
+    if (observer && ref.current) {
+      observer.observe(ref.current);
+      observer.observe(document.body);
+    }
+    return () => {
+      window.removeEventListener('resize', updateHeight);
+      observer?.disconnect();
+    };
   }, []);
 
   return (
